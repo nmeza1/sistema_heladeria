@@ -1,0 +1,18 @@
+Options -Indexes
+RewriteEngine On
+
+# Forzar UTF-8 para archivos de texto
+AddDefaultCharset UTF-8
+<FilesMatch "\.(md|txt)$">
+    ForceType text/plain
+</FilesMatch>
+
+# Redirigir raíz al index
+RewriteRule ^$ index.php [L]
+
+# No redirigir archivos/carpetas reales
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Todo lo demás va al router
+RewriteRule ^(.*)$ index.php?page=$1 [QSA,L]

@@ -1,0 +1,36 @@
+# Dependencias
+/vendor/
+/node_modules/
+
+# Archivos de entorno
+.env
+.env.local
+
+# Logs
+*.log
+storage/logs/*
+
+# Cache
+.cache/
+bootstrap/cache/*
+storage/framework/cache/*
+storage/framework/views/*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Archivos subidos
+public/storage/
+storage/app/public/*
+
+# Backup
+*.bak
+*.backup
+*.sql

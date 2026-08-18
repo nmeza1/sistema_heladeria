@@ -1,0 +1,28 @@
+{
+  "name": "Heladeria & Crackies - POS",
+  "short_name": "Heladeria",
+  "description": "Sistema POS multi-socio para Heladeria y Crackies Cafe",
+  "start_url": "/sistema-heladeria/index.php",
+  "scope": "/sistema-heladeria/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f0f2f5",
+  "theme_color": "#0f1d35",
+  "categories": ["business", "food", "finance"],
+  "lang": "es-PE",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": []
+}

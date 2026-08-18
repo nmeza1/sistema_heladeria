@@ -1,0 +1,108 @@
+=============================================
+MIGRACION DE BASE DE DATOS - Modulo Gastos
+=============================================
+
+RESUMEN DE CAMBIOS
+------------------
+1. Nueva tabla: gastos_categorias
+2. Nueva tabla: gastos
+3. 13 categorias de gastos predefinidas
+4. 3 items nuevos en el menu lateral
+5. Permisos de menu habilitados para todos los roles
+
+
+SCRIPT SQL COMPLETO (ejecutar en phpMyAdmin)
+---------------------------------------------
+Copia todo lo que esta entre las lineas --- y pegalo en la pestana SQL de phpMyAdmin.
+
+---
+-- MIGRACION COMPLETA - MODULO GASTOS
+
+CREATE TABLE IF NOT EXISTS `gastos_categorias` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `nombre` VARCHAR(100) NOT NULL,
+    `descripcion` VARCHAR(255) DEFAULT NULL,
+    `color` VARCHAR(7) DEFAULT '#6b7280',
+    `icono` VARCHAR(50) DEFAULT 'fas fa-receipt',
+    `activo` TINYINT(1) DEFAULT 1,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `gastos` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `categoria_id` INT NOT NULL,
+    `descripcion` VARCHAR(255) NOT NULL,
+    `monto` DECIMAL(10,2) NOT NULL,
+    `fecha` DATE NOT NULL,
+    `comprobante` VARCHAR(50) DEFAULT NULL,
+    `proveedor` VARCHAR(200) DEFAULT NULL,
+    `metodo_pago` ENUM('Efectivo','Yape','Plin','Tarjeta','Transferencia','Otro') DEFAULT 'Efectivo',
+    `notas` TEXT DEFAULT NULL,
+    `usuario_id` INT NOT NULL,
+    `es_recurrente` TINYINT(1) DEFAULT 0,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (`categoria_id`) REFERENCES `gastos_categorias`(`id`) ON DELETE RESTRICT,
+    FOREIGN KEY (`usuario_id`) REFERENCES `Usuarios`(`id`) ON DELETE RESTRICT,
+    INDEX `idx_gastos_fecha` (`fecha`),
+    INDEX `idx_gastos_categoria` (`categoria_id`),
+    INDEX `idx_gastos_usuario` (`usuario_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT IGNORE INTO `gastos_categorias` (`id`, `nombre`, `descripcion`, `color`, `icono`) VALUES
+(1, 'Luz', 'Pago de servicio de electricidad', '#f59e0b', 'fas fa-bolt'),
+(2, 'Agua', 'Pago de servicio de agua potable', '#3b82f6', 'fas fa-tint'),
+(3, 'Internet', 'Pago de servicio de internet', '#14b8a6', 'fas fa-wifi'),
+(4, 'Telefono', 'Pago de servicio telefonico', '#8b5cf6', 'fas fa-phone'),
+(5, 'Alquiler', 'Pago de alquiler del local', '#7c3aed', 'fas fa-building'),
+(6, 'Insumos', 'Compra de insumos y materia prima', '#10b981', 'fas fa-boxes'),
+(7, 'Mantenimiento', 'Gastos de mantenimiento y reparaciones', '#6366f1', 'fas fa-tools'),
+(8, 'Publicidad', 'Gastos de publicidad y marketing', '#ec4899', 'fas fa-ad'),
+(9, 'Transporte', 'Gastos de transporte y delivery', '#f97316', 'fas fa-truck'),
+(10, 'Utiles', 'Utiles de oficina y limpieza', '#6b7280', 'fas fa-eraser'),
+(11, 'Impuestos', 'Pago de impuestos y tributos', '#ef4444', 'fas fa-file-invoice'),
+(12, 'Sueldos', 'Pago de sueldos y planilla', '#06b6d4', 'fas fa-users'),
+(13, 'Otros', 'Otros gastos no categorizados', '#6b7280', 'fas fa-ellipsis-h');
+
+INSERT IGNORE INTO `menu_items` (`id`, `titulo`, `icono`, `ruta`, `orden`, `visible`, `es_seccion`, `roles_permitidos`) VALUES
+(21, 'GASTOS', NULL, NULL, 9, 1, 1, NULL),
+(22, 'Gastos', 'fas fa-file-invoice-dollar', 'gastos', 10, 1, 0, NULL),
+(23, 'Rpte. Gastos vs Ganancias', 'fas fa-chart-pie', 'gastos.reporte', 11, 1, 0, NULL)
+ON DUPLICATE KEY UPDATE
+    titulo = VALUES(titulo), icono = VALUES(icono), ruta = VALUES(ruta),
+    orden = VALUES(orden), visible = VALUES(visible),
+    es_seccion = VALUES(es_seccion), roles_permitidos = VALUES(roles_permitidos);
+
+UPDATE `menu_items` SET `roles_permitidos` = NULL WHERE `es_seccion` = 0;
+---
+
+
+ARCHIVOS QUE DEBES COPIAR A LA PC DEL CLIENTE
+----------------------------------------------
+1. controllers/GastosController.php
+2. views/gastos/index.php
+3. views/gastos/reporte.php
+4. database/migration_gastos.sql
+5. migracion_completa.sql (este mismo script)
+6. index.php (reemplazar el existente)
+7. views/productos/index.php (reemplazar el existente)
+8. diagnostico.php (para probar rendimiento)
+
+
+INSTRUCCIONES DE INSTALACION
+----------------------------
+Paso 1: Abre phpMyAdmin (http://localhost/phpmyadmin)
+Paso 2: Selecciona la BD: heladeria_db
+Paso 3: Ve a la pestana SQL
+Paso 4: Pega TODO el SQL de arriba
+Paso 5: Haz clic en "Continuar"
+Paso 6: Copia los archivos a sus carpetas correspondientes
+Paso 7: Abre el sistema: http://localhost/sistema-heladeria/
+
+
+SOLUCION DE PROBLEMAS
+---------------------
+- Si no aparece GASTOS en el menu: Roles > Menu > Admin > marcar Gastos
+- Si hay errores de BD: SHOW TABLES LIKE 'gastos%'
+- Si el sistema se laguea: ejecutar diagnostico.php?token=diag2024
